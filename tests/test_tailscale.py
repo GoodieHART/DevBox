@@ -162,6 +162,11 @@ class _FakeImage:
         self.steps.append(("add_local_file", remote_path))
         return self
 
+    def add_local_dir(self, local_path, remote_path, **kwargs):
+        self.local_files.append((str(local_path), remote_path))
+        self.steps.append(("add_local_dir", remote_path))
+        return self
+
     def add_local_python_source(self, *modules, **kwargs):
         self.python_sources.append(list(modules))
         self.steps.append(("add_local_python_source", list(modules)))

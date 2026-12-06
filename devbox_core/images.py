@@ -625,6 +625,10 @@ forensic_analysis_image = (
         "runtime.ctf_boxes", "runtime.ctf_controller", "runtime.ctf_ctl",
         copy=True,
     )
+    # Children are created from image objects at runtime inside this Function,
+    # so every local path those image definitions reference must exist here.
+    .add_local_dir(os.path.join(_IMAGES_DIR, "..", "integrations"), "/root/integrations", copy=True)
+    .add_local_dir(os.path.join(_IMAGES_DIR, "..", "ui"), "/root/ui", copy=True)
     .add_local_file(os.path.join(_IMAGES_DIR, "..", "integrations", "opencode.json"), "/etc/devbox/opencode.json")
 )
 

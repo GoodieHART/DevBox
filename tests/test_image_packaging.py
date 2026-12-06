@@ -161,3 +161,26 @@ def test_every_image_packages_the_rdp_quality_module():
             f"{image} does not bake runtime.rdp_quality; the desktop cannot "
             "apply a quality profile"
         )
+
+
+def test_forensic_image_bakes_child_image_source_paths():
+    """Child images are built from image objects inside this Function.
+
+    Modal resolves their add_local_* paths against the container filesystem,
+    so integrations/ and ui/ must be baked at the same /root paths.
+    """
+    node = _image_assignments()["forensic_analysis_image"]
+    baked = set()
+    for sub in ast.walk(node.value):
+        if not isinstance(sub, ast.Call) or not isinstance(sub.func, ast.Attribute):
+            continue
+        if sub.func.attr != "add_local_dir":
+            continue
+        remote = sub.args[1] if len(sub.args) > 1 else None
+        keywords = {keyword.arg: keyword.value for keyword in sub.keywords}
+        copy = keywords.get("copy")
+        assert isinstance(copy, ast.Constant) and copy.value is True
+        if isinstance(remote, ast.Constant):
+            baked.add(remote.value)
+    assert "/root/integrations" in baked, "child images need baked integrations/"
+    assert "/root/ui" in baked, "child images need baked ui/"
