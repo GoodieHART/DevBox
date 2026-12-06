@@ -565,6 +565,17 @@ def run_opencode_shared(extra_packages=None, resources=None, forensic=False,
         JADX_HEADLESS_MCP_VERSION,
         RDP_PORT,
     )
+    if forensic:
+        # The controller lives in this Function's process, where Modal's
+        # ambient identity exists. The in-box CLI only needs its localhost URL.
+        from runtime.ctf_controller import start_controller
+
+        start_controller()
+        print(
+            "🧰 CTF child boxes: devbox-ctl spawn|list|info|net|stop|menu",
+            file=sys.stderr,
+        )
+
     restore_backup()
 
     persistence_items = get_persistence_items("forensic_analysis" if forensic else "opencode")

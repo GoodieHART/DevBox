@@ -248,6 +248,24 @@ standard_devbox_image = (
         copy=True,
     )
 )
+
+# Child image for the in-box CTF manager. Built from the same base as the
+# standard box so build steps precede the local-file mounts.
+ctf_toolbox_image = (
+    _apt_install(
+        create_base_devbox_image(),
+        "nmap", "netcat-openbsd", "socat", "tcpdump", "dnsutils", "iputils-ping",
+    )
+    .add_local_file(os.path.join(_IMAGES_DIR, "..", "integrations", "tmux.conf"), "/etc/devbox/tmux.conf", copy=True)
+    .add_local_file(os.path.join(_IMAGES_DIR, "..", "ui", "quotes.json"), "/etc/quotes.json", copy=True)
+    .add_local_python_source(
+        "devbox_core.images", "runtime.shared_runtime", "runtime.utils", "devbox_core.config",
+        "runtime.persistence_utils", "runtime.backup_utils", "runtime.cost_tracker", "ui.quotes_loader",
+        "runtime.tailscale_runtime", "devbox_core.box_identity", "runtime.rdp_quality",
+        copy=True,
+    )
+)
+
 cuda_devbox_image = (
     # Starts from the NVIDIA registry, so it cannot use the base builders and
     # needs its own copy of the Tailscale layer.
@@ -594,6 +612,8 @@ forensic_analysis_image = (
          # The gem is installed here; WORDPRESS_APT_PACKAGES only carries Ruby.
          f"gem install {' '.join(WORDPRESS_GEM_PACKAGES)} --version {WPSCAN_VERSION} --no-document --bindir /usr/local/bin",
          f"test -x /usr/local/bin/{WORDPRESS_GEM_PACKAGES[0]}",
+         "printf '%s\\n' '#!/bin/sh' 'PYTHONPATH=/root exec python3 -m runtime.ctf_ctl \"$@\"' > /usr/local/bin/devbox-ctl",
+         "chmod 755 /usr/local/bin/devbox-ctl",
          *get_ssh_setup_commands()
     )
     .add_local_file(os.path.join(_IMAGES_DIR, "..", "integrations", "tmux.conf"), "/etc/devbox/tmux.conf", copy=True)
@@ -602,6 +622,7 @@ forensic_analysis_image = (
         "devbox_core.images", "runtime.shared_runtime", "runtime.utils", "devbox_core.config",
         "runtime.persistence_utils", "runtime.backup_utils", "runtime.cost_tracker", "runtime.htb_vm", "ui.quotes_loader",
         "runtime.tailscale_runtime", "runtime.rdp_quality", "devbox_core.box_identity",
+        "runtime.ctf_boxes", "runtime.ctf_controller", "runtime.ctf_ctl",
         copy=True,
     )
     .add_local_file(os.path.join(_IMAGES_DIR, "..", "integrations", "opencode.json"), "/etc/devbox/opencode.json")

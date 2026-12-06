@@ -1,5 +1,17 @@
 # DevBox Changelog
 
+## Unreleased
+
+### Added
+
+- CTF child boxes in both Forensics launches. `devbox-ctl spawn|list|info|net|exec|stop|menu` allocates sibling Modal VM Sandboxes from inside the box, with selectable image and resource profiles, HTB VPN and Tailscale enrollment, and a per-child `/data/ctf/<id>` directory.
+- A lean `ctf_toolbox_image` for children and a `devbox-ctl` wrapper baked into the Forensics image.
+
+### Fixed
+
+- A module-level `list()` in the child-box registry shadowed the builtin and broke config resolution and reaping; the helper is now `list_children()`.
+- The HTB VM's CTF connection file is written after sandbox identity is applied, so the named-hostname invariant holds.
+
 ## DevBox Updates - 2026-11-15
 
 ### Added

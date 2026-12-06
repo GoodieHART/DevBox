@@ -77,6 +77,7 @@ def _imported_modules(module_name: str) -> set[str]:
 
 def test_every_image_is_discovered():
     assert set(_packaged_modules()) == {
+        "ctf_toolbox_image",
         "standard_devbox_image",
         "cuda_devbox_image",
         "assisted_coding_image",

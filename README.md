@@ -153,6 +153,7 @@ The script launches a general-purpose DevBox, a Debian environment with essentia
 -   **Auto-Shutdown**: Includes an idle timer that automatically shuts down the container after 5 minutes of inactivity to save costs.
 -   **Resource Allocation**: The environment is configured with appropriate CPU and memory resources for its intended task.
 -   **Interactive Launcher**: A simple command-line prompt to choose from 6 specialized DevBox configurations.
+-   **CTF Child Boxes**: Forensics boxes can allocate sibling boxes from an SSH shell with `devbox-ctl`, each with its own resources, network and `/data` subdirectory.
 
 ## Launcher Options
 
@@ -232,6 +233,22 @@ Comes with **Volatility3**, symbol files for Windows/Linux/macOS, OpenCode web +
 The AI Coding Box and Forensics & Reverse Engineering Box both run `opencode web --port 4096 --hostname 0.0.0.0` with SSH access. Coding sessions use `/data/projects`; forensic sessions use `/data/forensics`. Attach from SSH with `opencode attach <printed OpenCode web URL>`.
 
 The Forensics box is the only box that includes REA and native reverse-engineering tooling. The optional `opencode-server-password` Modal Secret enables password authentication for both OpenCode-enabled boxes; otherwise the private tunnel URL is the access credential.
+
+### CTF child boxes
+
+The Forensics Function box and the Forensics HTB VM can allocate child boxes from inside the box — useful for isolating a second target or running a scan without touching the parent. Use `devbox-ctl` from an SSH shell or tmux pane:
+
+```sh
+devbox-ctl spawn --profile small --network both --name recon-one
+devbox-ctl list --json
+devbox-ctl info <child-id>
+devbox-ctl net <child-id>
+devbox-ctl exec <child-id> ip -br addr
+devbox-ctl stop <child-id>
+devbox-ctl menu
+```
+
+The controller runs in the parent Function, where Modal's ambient identity lives; the CLI is stdlib-only and reads its URL and token from `/run/devbox/ctf.env`. Children are VM Sandboxes: default `small` (0.5 CPU / 1 GiB), a 30-minute hard and 15-minute idle timeout, both HTB networks, Tailscale when `tailscale-devbox-auth` exists, and shared `/data` under `/data/ctf/<child-id>`. At most four children per parent, and they are terminated when the parent exits. Use `--dry-run` to preview the allocation, `--yes` to skip confirmation, `--no-volume` to omit `/data`, and `--cpu/--memory/--gpu/--timeout/--idle` to override resources before allocation.
 
 ## GPU Options
 

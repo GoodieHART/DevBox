@@ -12,6 +12,7 @@ The HTB profile is a split tunnel, so the default route stays on eth0 and the
 tailnet and the lab ranges do not contend for it.
 """
 
+import contextlib
 import sys
 import time
 
@@ -437,6 +438,9 @@ def _print_ready_block(
         _print_field("Profile:", profile_summary(rdp_profile))
         _print_field("mstsc:", hints["mstsc"])
         _print_field("FreeRDP:", hints["freerdp"])
+    if forensic:
+        print()
+        print("🧰 CTF child boxes: devbox-ctl spawn|list|info|net|stop|menu")
     print("=" * 60)
 
 
@@ -487,6 +491,19 @@ def run_htb_vm(
     # Pin the resolved depth so the VM cannot re-resolve it differently.
     rdp_max_bpp_env = str(rdp_profile["max_bpp"]) if rdp_profile else ""
 
+    # The controller runs here, in the Function that owns the VM. A Modal
+    # forward makes it reachable from the VM without giving the VM credentials.
+    ctf_stack = contextlib.ExitStack()
+    ctf_controller = None
+    ctf_tunnel = None
+    if forensic:
+        from runtime.ctf_controller import start_controller
+
+        ctf_controller = start_controller()
+        ctf_tunnel = ctf_stack.enter_context(
+            modal.forward(ctf_controller.port, unencrypted=True)
+        )
+
     sandbox = modal.Sandbox.create(
         "sleep",
         "infinity",
@@ -530,6 +547,19 @@ def run_htb_vm(
                 f"⚠️  Hostname unchanged: "
                 f"{identity.get('reason') or 'unknown reason'}"
             )
+        if ctf_tunnel is not None:
+            sandbox.exec("mkdir", "-p", "/run/devbox")
+            sandbox.filesystem.write_text(
+                "CTF_CTL_URL=http://%s:%s\nCTF_CTL_TOKEN=%s\nCTF_PARENT_ID=%s\n"
+                % (
+                    ctf_tunnel.unencrypted_host,
+                    ctf_tunnel.unencrypted_port,
+                    ctf_controller.token,
+                    ctf_controller.parent_id,
+                ),
+                "/run/devbox/ctf.env",
+            )
+            sandbox.exec("chmod", "600", "/run/devbox/ctf.env")
         sandbox.filesystem.write_text(VM_SCRIPT, "/run/devbox-vm.sh")
         process = sandbox.exec(
             "sh",
@@ -562,4 +592,5 @@ def run_htb_vm(
         if exit_code != 0:
             raise RuntimeError(f"HTB VM Sandbox exited with status {exit_code}")
     finally:
+        ctf_stack.close()
         sandbox.terminate(wait=True)
