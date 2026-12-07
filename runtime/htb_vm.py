@@ -500,9 +500,7 @@ def run_htb_vm(
         from runtime.ctf_controller import start_controller
 
         ctf_controller = start_controller()
-        ctf_tunnel = ctf_stack.enter_context(
-            modal.forward(ctf_controller.port, unencrypted=True)
-        )
+        ctf_tunnel = ctf_stack.enter_context(modal.forward(ctf_controller.port))
 
     sandbox = modal.Sandbox.create(
         "sleep",
@@ -550,10 +548,9 @@ def run_htb_vm(
         if ctf_tunnel is not None:
             sandbox.exec("mkdir", "-p", "/run/devbox")
             sandbox.filesystem.write_text(
-                "CTF_CTL_URL=http://%s:%s\nCTF_CTL_TOKEN=%s\nCTF_PARENT_ID=%s\n"
+                "CTF_CTL_URL=%s\nCTF_CTL_TOKEN=%s\nCTF_PARENT_ID=%s\n"
                 % (
-                    ctf_tunnel.unencrypted_host,
-                    ctf_tunnel.unencrypted_port,
+                    ctf_tunnel.url,
                     ctf_controller.token,
                     ctf_controller.parent_id,
                 ),

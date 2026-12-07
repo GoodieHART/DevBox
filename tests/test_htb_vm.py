@@ -107,3 +107,10 @@ def test_htb_launchers_exist_and_are_reachable_from_menu():
     assert "launch_devbox_htb" in devbox
     assert "launch_forensics_htb" in devbox
     assert "Enable HTB VPN VM mode?" in menu
+
+
+def test_ctf_controller_tunnel_uses_the_https_url():
+    src = source("runtime/htb_vm.py")
+    assert "modal.forward(ctf_controller.port)" in src
+    assert "ctf_tunnel.url" in src
+    assert "ctf_tunnel.unencrypted_host" not in src
