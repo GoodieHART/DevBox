@@ -105,3 +105,11 @@ def test_start_controller_writes_env_and_reaps(tmp_path, monkeypatch):
         server.stop()
     shutdowns[0]()
     assert ("reap", "parent-1") in backend.calls
+
+
+def test_controller_binds_all_interfaces_for_modal_forward():
+    server = controller.Controller("parent-1", "secret", FakeBackend())
+    try:
+        assert server.server.server_address[0] == "0.0.0.0"
+    finally:
+        server.server.server_close()

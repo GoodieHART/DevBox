@@ -19,7 +19,8 @@ ENV_PATH = "/run/devbox/ctf.env"
 
 
 class Controller:
-    def __init__(self, parent_id, token, backend, *, host="127.0.0.1", port=0):
+    # Bind all interfaces: modal.forward reaches the container IP, not loopback.
+    def __init__(self, parent_id, token, backend, *, host="0.0.0.0", port=0):
         self.parent_id = parent_id
         self.token = token
         self.backend = backend
