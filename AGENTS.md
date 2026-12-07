@@ -37,7 +37,8 @@ Modal-based on-demand DevBox launcher. Entrypoints stay at the repo root so Moda
 - Idle: standard 5 min; OpenCode/Forensics 30 min based on established port-4096 connections via `ss` (`count_web_clients()`), not HTTP status; llama.cpp 1 h.
 - `~/Desktop` is symlinked onto the persisted volume, hiding image-baked entries; `install_desktop_shortcuts()` runs after `setup_persistence()` to re-copy them. Persisted `/root/.bashrc` can shadow image wrappers (runtime strips `/opt/jadx/bin`).
 - `devbox_core/config.py` denylists mining and credential-cracking packages, enforced at image build and again before installing extra launch-time packages; a refused package aborts the launch.
-- CTF child boxes: `devbox-ctl spawn|list|info|net|exec|stop|menu` is baked into both Forensics parents. The controller (`runtime/ctf_controller.py`) lives in the parent Function; the CLI (`runtime/ctf_ctl.py`) is stdlib-only and reads `/run/devbox/ctf.env`. Never define a module-level `list` in `runtime/ctf_boxes.py` — it shadows the builtin used by `resolve_config`.
+- CTF child boxes: `devbox-ctl spawn|list|info|net|exec|stop|menu` is baked into both Forensics parents as a standalone script. The controller (`runtime/ctf_controller.py`) lives in the parent Function; the CLI (`runtime/ctf_ctl.py`) is stdlib-only and reads `/run/devbox/ctf.env`. Never define a module-level `list` in `runtime/ctf_boxes.py` — it shadows the builtin used by `resolve_config`.
+- Child boxes use published Modal images (`devbox-ctf-<kind>`), not local-file image objects: Modal cannot resolve `add_local_*` paths from inside a running Function. Republish after editing `devbox_core/images.py`, or spawns reuse the old published image.
 
 ## Stale or dead sources
 

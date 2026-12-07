@@ -250,6 +250,8 @@ devbox-ctl menu
 
 The controller runs in the parent Function, where Modal's ambient identity lives; the CLI is stdlib-only and reads its URL and token from `/run/devbox/ctf.env`. Children are VM Sandboxes: default `small` (0.5 CPU / 1 GiB), a 30-minute hard and 15-minute idle timeout, both HTB networks, Tailscale when `tailscale-devbox-auth` exists, and shared `/data` under `/data/ctf/<child-id>`. At most four children per parent, and they are terminated when the parent exits. Use `--dry-run` to preview the allocation, `--yes` to skip confirmation, `--no-volume` to omit `/data`, and `--cpu/--memory/--gpu/--timeout/--idle` to override resources before allocation.
 
+`devbox-ctl` is baked as a standalone Python script at `/usr/local/bin/devbox-ctl`, so it needs no package path inside the box. Child images are published Modal images named `devbox-ctf-toolbox`, `devbox-ctf-standard`, `devbox-ctf-forensics` and `devbox-ctf-rdp`. After changing `devbox_core/images.py`, republish them — otherwise spawns silently use the previous published image.
+
 ## GPU Options
 
 Several DevBox types support optional GPU acceleration. Here's a quick comparison:

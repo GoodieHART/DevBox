@@ -246,3 +246,19 @@ def test_net_collects_sections(fake_modal):
     details = boxes.net(record["id"])
     assert "eth0" in details["interfaces"]
     assert set(details) >= {"interfaces", "routes", "ports", "tun"}
+
+
+@pytest.mark.parametrize(("kind", "name"), [
+    ("toolbox", "devbox-ctf-toolbox"),
+    ("standard", "devbox-ctf-standard"),
+    ("forensics", "devbox-ctf-forensics"),
+    ("rdp", "devbox-ctf-rdp"),
+])
+def test_image_for_uses_published_names(monkeypatch, kind, name):
+    class FakeImage:
+        @staticmethod
+        def from_name(value):
+            return value
+
+    monkeypatch.setattr(boxes.modal, "Image", FakeImage)
+    assert boxes._image_for(kind) == name

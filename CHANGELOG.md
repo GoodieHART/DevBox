@@ -11,6 +11,9 @@
 
 - A module-level `list()` in the child-box registry shadowed the builtin and broke config resolution and reaping; the helper is now `list_children()`.
 - The HTB VM's CTF connection file is written after sandbox identity is applied, so the named-hostname invariant holds.
+- `devbox-ctl` is baked as a standalone script instead of importing `runtime.ctf_ctl` from an image layer that could be missing it.
+- Child boxes use published `devbox-ctf-<kind>` images; Modal cannot resolve local `add_local_*` paths from inside the parent Function.
+- The Forensics image bakes `integrations/` and `ui/` source paths and carries a unique build step so source changes are not served by a cached image.
 
 ## DevBox Updates - 2026-11-15
 
