@@ -616,6 +616,8 @@ forensic_analysis_image = (
          "chmod 755 /usr/local/bin/devbox-ctl",
          *get_ssh_setup_commands()
     )
+    # Unique step so a changed source tree cannot be served by a stale image.
+    .run_commands("printf '%s\\n' ctf-image-v2 > /etc/devbox-ctf-version")
     .add_local_file(os.path.join(_IMAGES_DIR, "..", "integrations", "tmux.conf"), "/etc/devbox/tmux.conf", copy=True)
     .add_local_file(os.path.join(_IMAGES_DIR, "..", "ui", "quotes.json"), "/etc/quotes.json", copy=True)
     .add_local_python_source(
@@ -630,8 +632,6 @@ forensic_analysis_image = (
     .add_local_dir(os.path.join(_IMAGES_DIR, "..", "integrations"), "/root/integrations", copy=True)
     .add_local_dir(os.path.join(_IMAGES_DIR, "..", "ui"), "/root/ui", copy=True)
     .add_local_file(os.path.join(_IMAGES_DIR, "..", "integrations", "opencode.json"), "/etc/devbox/opencode.json")
-    # Unique step so a changed source tree cannot be served by a stale image.
-    .run_commands("printf '%s\\n' ctf-image-v2 > /etc/devbox-ctf-version")
 )
 
 llm_playroom_image = (
