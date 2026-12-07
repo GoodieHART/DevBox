@@ -58,14 +58,14 @@ def _state():
 
 
 def _image_for(kind):
-    from devbox_core import images
-
-    return {
-        "toolbox": images.ctf_toolbox_image,
-        "standard": images.standard_devbox_image,
-        "forensics": images.forensic_analysis_image,
-        "rdp": images.rdp_devbox_image,
-    }[kind]
+    # Published images instead of local-file image objects: Modal cannot
+    # resolve add_local_* paths from inside the parent container.
+    return modal.Image.from_name({
+        "toolbox": "devbox-ctf-toolbox",
+        "standard": "devbox-ctf-standard",
+        "forensics": "devbox-ctf-forensics",
+        "rdp": "devbox-ctf-rdp",
+    }[kind])
 
 
 def validate_packages(packages):
