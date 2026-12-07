@@ -13,7 +13,9 @@ tests/test_gpu_options.py.
 """
 
 import ast
+import base64
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 IMAGES = ROOT / "devbox_core" / "images.py"
@@ -184,3 +186,19 @@ def test_forensic_image_bakes_child_image_source_paths():
             baked.add(remote.value)
     assert "/root/integrations" in baked, "child images need baked integrations/"
     assert "/root/ui" in baked, "child images need baked ui/"
+
+
+def test_devbox_ctl_is_a_standalone_script():
+    """The wrapper must not depend on a stale runtime/ctf_ctl.py module."""
+    text = IMAGES.read_text(encoding="utf-8")
+    assert "python3 -m runtime.ctf_ctl" not in text
+    match = re.search(
+        r'"printf %s ([A-Za-z0-9+/=]+) \| base64 -d > /usr/local/bin/devbox-ctl"',
+        text,
+    )
+    assert match, "devbox-ctl is not baked from source"
+    script = base64.b64decode(match.group(1)).decode()
+    assert script.startswith("#!/usr/bin/env python3\n")
+    assert script.endswith(
+        ROOT.joinpath("runtime", "ctf_ctl.py").read_text(encoding="utf-8")
+    )
